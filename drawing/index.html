@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>JavaScript Drawing Application</title>
+  <style>
+    body { font-family: Arial, sans-serif; text-align: center; margin-top: 20px; }
+    canvas { border: 2px solid #333; background: #fff; cursor: crosshair; }
+    select, button { padding: 6px 10px; margin: 8px 4px; font-size: 14px; }
+  </style>
+</head>
+<body>
+  <h2>JavaScript-Based Drawing Application</h2>
+
+  <label for="shape">Select Shape:</label>
+  <select id="shape">
+    <option value="line">Line</option>
+    <option value="rectangle">Rectangle</option>
+    <option value="circle">Circle</option>
+  </select>
+  <button id="clear">Clear Canvas</button>
+  <br>
+
+  <canvas id="canvas" width="800" height="500"></canvas>
+
+  <script>
+    const canvas = document.getElementById("canvas");
+    const ctx = canvas.getContext("2d");
+    const shapeSelect = document.getElementById("shape");
+
+    let startX = 0, startY = 0;
+
+    ctx.lineWidth = 2;
+    ctx.strokeStyle = "#0057d9";
+
+    // Get mouse position relative to the canvas
+    function getPos(e) {
+      const rect = canvas.getBoundingClientRect();
+      return { x: e.clientX - rect.left, y: e.clientY - rect.top };
+    }
+
+    // Capture starting coordinates
+    canvas.addEventListener("mousedown", function (e) {
+      const p = getPos(e);
+      startX = p.x;
+      startY = p.y;
+    });
+
+    // Capture ending coordinates and draw the selected shape
+    canvas.addEventListener("mouseup", function (e) {
+      const p = getPos(e);
+      const endX = p.x, endY = p.y;
+      const shape = shapeSelect.value;
+
+      ctx.beginPath();
+      if (shape === "line") {
+        ctx.moveTo(startX, startY);
+        ctx.lineTo(endX, endY);
+        ctx.stroke();
+      } else if (shape === "rectangle") {
+        ctx.strokeRect(startX, startY, endX - startX, endY - startY);
+      } else if (shape === "circle") {
+        const radius = Math.hypot(endX - startX, endY - startY);
+        ctx.arc(startX, startY, radius, 0, 2 * Math.PI);
+        ctx.stroke();
+      }
+    });
+
+    document.getElementById("clear").addEventListener("click", function () {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+    });
+  </script>
+</body>
